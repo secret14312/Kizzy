@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>For Kizzy 💜</title>
+  <style>
+    :root {
+      --purple-deep: #2d0050;
+      --purple-rich: #5b0fa8;
+      --purple-mid: #8b2fc9;
+      --purple-light: #c084fc;
+      --lavender: #e0b4ff;
+      --pink-soft: #f9a8d4;
+      --pink-blush: #fce7f3;
+      --white-glow: #fff9ff;
+      --gold: #ffd700;
+      --teal-spark: #a78bfa;
+    }
+
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 30%, #1a0035 0%, #0a0018 60%, #000008 100%);
+      font-family: 'Georgia', serif;
+      overflow-x: hidden;
+      cursor: default;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #000010;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 1.2s ease, visibility 1.2s ease;
+    }
+
+    #loader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-heart {
+      font-size: 3rem;
+      animation: heartbeat 1s ease-in-out infinite;
+    }
+
+    .loader-text {
+      margin-top: 1rem;
+      color: var(--lavender);
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      opacity: 0.8;
+      animation: pulse-text 1.5s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1) }
+      50% { transform: scale(1.25) }
+    }
+
+    @keyframes pulse-text {
+      0%, 100% { opacity: 0.5 }
+      50% { opacity: 1 }
+    }
+
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #petal-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #main {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #welcome-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1.5rem 2rem;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: opacity 1.5s ease, transform 1.5s ease;
+    }
+
+    #welcome-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #welcome-section.faded-out {
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+      pointer-events: none;
+    }
+
+    .welcome-title {
+      font-size: clamp(1.2rem, 5vw, 1.8rem);
+      color: var(--white-glow);
+      text-align: center;
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 20px var(--purple-light), 0 0 40px var(--purple-mid);
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+
+    .welcome-sub {
+      margin-top: 0.4rem;
+      font-size: clamp(0.85rem, 3.5vw, 1.1rem);
+      color: var(--lavender);
+      opacity: 0.9;
+      text-align: center;
+      font-style: italic;
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { text-shadow: 0 0 20px var(--purple-light), 0 0 40px var(--purple-mid) }
+      50% { text-shadow: 0 0 30px var(--white-glow), 0 0 60px var(--purple-light), 0 0 80px var(--purple-mid) }
+    }
+
+    #bouquet-stage {
+      position: relative;
+      width: min(360px, 90vw);
+      height: min(380px, 95vw);
+      margin: 1rem auto;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #bouquet-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 18px rgba(192, 132, 252, 0.7));
+      transition: filter 0.4s ease;
+    }
+
+    #bouquet-stage:hover #bouquet-svg,
+    #bouquet-stage:active #bouquet-svg {
+      filter: drop-shadow(0 0 32px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 16px var(--purple-light));
+    }
+
+    /* Jiggle / bounce animation on tap */
+    @keyframes bouquet-jiggle {
+      0%   { transform: rotate(0deg) scale(1); }
+      10%  { transform: rotate(-6deg) scale(1.07); }
+      25%  { transform: rotate(7deg) scale(1.10); }
+      40%  { transform: rotate(-5deg) scale(1.08); }
+      55%  { transform: rotate(4deg) scale(1.05); }
+      70%  { transform: rotate(-3deg) scale(1.03); }
+      85%  { transform: rotate(2deg) scale(1.01); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    #bouquet-stage.jiggle #bouquet-svg {
+      animation: bouquet-jiggle 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Big shake for long-press */
+    @keyframes bouquet-shake {
+      0%   { transform: rotate(0deg) scale(1); }
+      8%   { transform: rotate(-9deg) scale(1.12); }
+      20%  { transform: rotate(10deg) scale(1.15); }
+      32%  { transform: rotate(-8deg) scale(1.12); }
+      44%  { transform: rotate(7deg) scale(1.09); }
+      56%  { transform: rotate(-5deg) scale(1.06); }
+      68%  { transform: rotate(4deg) scale(1.04); }
+      80%  { transform: rotate(-2deg) scale(1.02); }
+      90%  { transform: rotate(1deg) scale(1.01); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    #bouquet-stage.shake #bouquet-svg {
+      animation: bouquet-shake 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .touch-hint {
+      text-align: center;
+      color: var(--lavender);
+      font-size: 0.85rem;
+      opacity: 0;
+      margin-top: 0.5rem;
+      letter-spacing: 0.1em;
+      transition: opacity 1.2s ease;
+      animation: float-hint 2s ease-in-out infinite;
+    }
+
+    .touch-hint.visible {
+      opacity: 0.75;
+    }
+
+    .touch-hint.faded-out {
+      opacity: 0 !important;
+      animation: none;
+    }
+
+    @keyframes float-hint {
+      0%, 100% { transform: translateY(0) }
+      50% { transform: translateY(-4px) }
+    }
+
+    .pulse-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--purple-light);
+      opacity: 0;
+      pointer-events: none;
+      animation: ring-expand 0.8s ease-out forwards;
+    }
+
+    @keyframes ring-expand {
+      0% { transform: scale(0.3); opacity: 0.8 }
+      100% { transform: scale(2.5); opacity: 0 }
+    }
+
+    #typewriter-section {
+      width: 100%;
+      max-width: 420px;
+      padding: 0 1.5rem;
+    }
+
+    .typewriter-box {
+      background: rgba(45, 0, 80, 0.5);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      border-radius: 16px;
+      padding: 1.2rem;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .typewriter-box.visible {
+      opacity: 1;
+    }
+
+    #typewriter-text {
+      color: var(--pink-blush);
+      font-size: clamp(1rem, 4vw, 1.25rem);
+      text-align: center;
+      font-style: italic;
+      letter-spacing: 0.03em;
+    }
+
+    #cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--pink-soft);
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 0.75s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0 }
+    }
+
+    #final-message {
+      padding: 2.5rem 1.5rem 4rem;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 1.5s ease, transform 1.5s ease;
+    }
+
+    #final-message.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .final-text {
+      font-size: clamp(1.4rem, 6vw, 2rem);
+      color: var(--white-glow);
+      text-shadow: 0 0 20px var(--purple-light), 0 0 50px var(--pink-soft);
+      letter-spacing: 0.05em;
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+
+    #audio-btn {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1000;
+      background: rgba(45, 0, 80, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--white-glow);
+      box-shadow: 0 2px 12px rgba(139, 47, 201, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      opacity: 0;
+    }
+
+    #audio-btn.visible {
+      opacity: 1;
+      transition: opacity 0.5s ease, transform 0.2s, box-shadow 0.2s;
+    }
+
+    #audio-btn:hover {
+      transform: scale(1.1);
+    }
+
+    #easter-egg {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(255, 215, 0, 0.15);
+      border: 1px solid rgba(255, 215, 0, 0.5);
+      border-radius: 14px;
+      padding: 0.8rem 1.4rem;
+      color: var(--gold);
+      font-size: 0.9rem;
+      text-align: center;
+      z-index: 800;
+      opacity: 0;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+      max-width: 280px;
+    }
+
+    #easter-egg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #butterfly-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .rain-flower {
+      position: fixed;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 5;
+      animation: rain-fall 3s linear forwards;
+      opacity: 0.9;
+    }
+
+    @keyframes rain-fall {
+      0% { transform: translateY(-100px) rotate(0deg); opacity: 0.9 }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0 }
+    }
+
+    #aurora-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #night-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 20, 0);
+      z-index: 3;
+      pointer-events: none;
+      transition: background 3s ease;
+    }
+
+    #night-overlay.night {
+      background: rgba(0, 0, 40, 0.6);
+    }
+
+    .spacer {
+      height: 1rem;
+    }
+
+    @media (max-width:768px) {
+      #bouquet-svg {
+        filter: none !important;
+      }
+
+      .typewriter-box,
+      #welcome-section,
+      #final-message {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="loader">
+    <div class="loader-heart">💜</div>
+    <div class="loader-text">Preparing Something Special…</div>
+  </div>
+
+  <canvas id="stars-canvas"></canvas>
+  <canvas id="aurora-canvas"></canvas>
+  <canvas id="particle-canvas"></canvas>
+  <canvas id="butterfly-canvas"></canvas>
+  <canvas id="petal-canvas"></canvas>
+  <div id="night-overlay"></div>
+  <button id="audio-btn" title="Toggle music" aria-label="Toggle music">🔇</button>
+
+  <div id="main">
+    <section id="welcome-section">
+      <h1 class="welcome-title">For the most beautiful girl,&nbsp;Kizzy&nbsp;💜</h1>
+      <p class="welcome-sub">A gift that blooms just for you</p>
+    </section>
+
+    <div id="bouquet-stage" role="button" aria-label="Touch the bouquet" tabindex="0">
+      <svg id="bouquet-svg" viewBox="0 0 320 370" xmlns="http://www.w3.org/2000/svg">
+        <g id="stems">
+          <path d="M160 330 Q155 290 148 250" stroke="#4a7c3f" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0" />
+          <path d="M160 330 Q165 290 172 250" stroke="#4a7c3f" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0" />
+          <path d="M155 315 Q140 295 130 278" stroke="#4a7c3f" stroke-width="3" fill="none" stroke-linecap="round" opacity="0" />
+          <path d="M165 315 Q180 295 190 278" stroke="#4a7c3f" stroke-width="3" fill="none" stroke-linecap="round" opacity="0" />
+          <path d="M148 305 Q160 298 172 305 Q160 315 148 305Z" fill="#c084fc" opacity="0" />
+          <path d="M148 305 Q136 300 132 292 Q148 298 148 305Z" fill="#a855f7" opacity="0" />
+          <path d="M172 305 Q184 300 188 292 Q172 298 172 305Z" fill="#a855f7" opacity="0" />
+        </g>
+        <g id="leaves">
+          <ellipse cx="130" cy="275" rx="16" ry="9" fill="#3d6b35" transform="rotate(-35 130 275)" opacity="0" />
+          <ellipse cx="190" cy="275" rx="16" ry="9" fill="#3d6b35" transform="rotate(35 190 275)" opacity="0" />
+          <ellipse cx="120" cy="260" rx="12" ry="7" fill="#4a7c3f" transform="rotate(-50 120 260)" opacity="0" />
+          <ellipse cx="200" cy="260" rx="12" ry="7" fill="#4a7c3f" transform="rotate(50 200 260)" opacity="0" />
+        </g>
+        <g id="flower1" transform="translate(160,148)">
+          <g class="bud" opacity="0.9">
+            <ellipse cx="0" cy="0" rx="15" ry="22" fill="#7c3aed" opacity="1" />
+            <ellipse cx="0" cy="-5" rx="10" ry="15" fill="#9333ea" opacity="1" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-42" rx="18" ry="28" fill="#c084fc" transform="rotate(0)" opacity="0.92" />
+            <ellipse class="petal" cx="0" cy="-42" rx="18" ry="28" fill="#a855f7" transform="rotate(45)" opacity="0.88" />
+            <ellipse class="petal" cx="0" cy="-42" rx="18" ry="28" fill="#c084fc" transform="rotate(90)" opacity="0.92" />
+            <ellipse class="petal" cx="0" cy="-42" rx="18" ry="28" fill="#a855f7" transform="rotate(135)" opacity="0.88" />
+            <ellipse class="petal" cx="0" cy="-42" rx="18" ry="28" fill="#c084fc" transform="rotate(180)" opacity="0.92" />
+            <ellipse class="petal" cx="0" cy="-42" rx="18" ry="28" fill="#a855f7" transform="rotate(225)" opacity="0.88" />
+            <ellipse class="petal" cx="0" cy="-42" rx="18" ry="28" fill="#c084fc" transform="rotate(270)" opacity="0.92" />
+            <ellipse class="petal" cx="0" cy="-42" rx="18" ry="28" fill="#a855f7" transform="rotate(315)" opacity="0.88" />
+            <ellipse class="petal-inner" cx="0" cy="-26" rx="13" ry="20" fill="#ddd6fe" transform="rotate(22)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-26" rx="13" ry="20" fill="#e9d5ff" transform="rotate(67)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-26" rx="13" ry="20" fill="#ddd6fe" transform="rotate(112)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-26" rx="13" ry="20" fill="#e9d5ff" transform="rotate(157)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-26" rx="13" ry="20" fill="#ddd6fe" transform="rotate(202)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-26" rx="13" ry="20" fill="#e9d5ff" transform="rotate(247)" opacity="0.85" />
+            <circle r="13" fill="#fde68a" opacity="0.9" />
+            <circle r="8" fill="#fbbf24" opacity="0.95" />
+          </g>
+        </g>
+        <g id="flower1b" transform="translate(135,165)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="10" ry="15" fill="#9333ea" />
+            <ellipse cx="0" cy="-3" rx="6" ry="10" fill="#a855f7" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#e879f9" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#f0abfc" transform="rotate(72)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#e879f9" transform="rotate(144)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#f0abfc" transform="rotate(216)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#e879f9" transform="rotate(288)" opacity="0.9" />
+            <circle r="7" fill="#fde68a" opacity="0.9" />
+            <circle r="4" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower1c" transform="translate(185,165)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="10" ry="15" fill="#7e22ce" />
+            <ellipse cx="0" cy="-3" rx="6" ry="10" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#f9a8d4" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#f472b6" transform="rotate(72)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#f9a8d4" transform="rotate(144)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#f472b6" transform="rotate(216)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#f9a8d4" transform="rotate(288)" opacity="0.9" />
+            <circle r="7" fill="#fde68a" opacity="0.9" />
+            <circle r="4" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower1d" transform="translate(120,155)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="9" ry="14" fill="#9333ea" />
+            <ellipse cx="0" cy="-2" rx="5" ry="8" fill="#a855f7" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#e879f9" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#f0abfc" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#e879f9" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#f0abfc" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#e879f9" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#f0abfc" transform="rotate(300)" opacity="0.85" />
+            <circle r="6" fill="#fde68a" opacity="0.9" />
+            <circle r="3.5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower1e" transform="translate(200,155)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="9" ry="14" fill="#7e22ce" />
+            <ellipse cx="0" cy="-2" rx="5" ry="8" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#f9a8d4" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#f472b6" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#f9a8d4" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#f472b6" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#f9a8d4" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#f472b6" transform="rotate(300)" opacity="0.85" />
+            <circle r="6" fill="#fde68a" opacity="0.9" />
+            <circle r="3.5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower2" transform="translate(100,175)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="12" ry="18" fill="#7c3aed" />
+            <ellipse cx="0" cy="-4" rx="8" ry="12" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#a855f7" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#c084fc" transform="rotate(51)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#a855f7" transform="rotate(102)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#c084fc" transform="rotate(153)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#a855f7" transform="rotate(204)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#c084fc" transform="rotate(255)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#a855f7" transform="rotate(306)" opacity="0.9" />
+            <circle r="10" fill="#fde68a" opacity="0.9" />
+            <circle r="6" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower3" transform="translate(220,175)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="12" ry="18" fill="#6d28d9" />
+            <ellipse cx="0" cy="-4" rx="8" ry="12" fill="#7c3aed" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#8b5cf6" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#c084fc" transform="rotate(51)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#8b5cf6" transform="rotate(102)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#c084fc" transform="rotate(153)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#8b5cf6" transform="rotate(204)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#c084fc" transform="rotate(255)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-32" rx="15" ry="22" fill="#8b5cf6" transform="rotate(306)" opacity="0.9" />
+            <circle r="10" fill="#fde68a" opacity="0.9" />
+            <circle r="6" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower4" transform="translate(118,120)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="11" ry="16" fill="#9333ea" />
+            <ellipse cx="0" cy="-3" rx="7" ry="10" fill="#a855f7" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#f0abfc" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#e879f9" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#f0abfc" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#e879f9" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#f0abfc" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#e879f9" transform="rotate(300)" opacity="0.85" />
+            <circle r="8" fill="#fde68a" opacity="0.9" />
+            <circle r="5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower5" transform="translate(202,120)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="11" ry="16" fill="#7e22ce" />
+            <ellipse cx="0" cy="-3" rx="7" ry="10" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#f9a8d4" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#f472b6" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#f9a8d4" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#f472b6" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#f9a8d4" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="19" fill="#f472b6" transform="rotate(300)" opacity="0.85" />
+            <circle r="8" fill="#fde68a" opacity="0.9" />
+            <circle r="5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower6" transform="translate(160,88)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="10" ry="15" fill="#4c1d95" />
+            <ellipse cx="0" cy="-3" rx="6" ry="10" fill="#6d28d9" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#c084fc" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#ddd6fe" transform="rotate(72)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#c084fc" transform="rotate(144)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#ddd6fe" transform="rotate(216)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-26" rx="12" ry="18" fill="#c084fc" transform="rotate(288)" opacity="0.9" />
+            <circle r="7" fill="#fde68a" opacity="0.9" />
+            <circle r="4" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower7" transform="translate(82,130)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="10" ry="15" fill="#7e22ce" />
+            <ellipse cx="0" cy="-3" rx="6" ry="10" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#d8b4fe" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#c084fc" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#d8b4fe" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#c084fc" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#d8b4fe" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#c084fc" transform="rotate(300)" opacity="0.85" />
+            <circle r="6" fill="#fde68a" opacity="0.9" />
+            <circle r="3.5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower8" transform="translate(238,130)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="10" ry="15" fill="#9333ea" />
+            <ellipse cx="0" cy="-3" rx="6" ry="10" fill="#a855f7" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#fda4af" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#fb7185" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#fda4af" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#fb7185" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#fda4af" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-24" rx="11" ry="17" fill="#fb7185" transform="rotate(300)" opacity="0.85" />
+            <circle r="6" fill="#fde68a" opacity="0.9" />
+            <circle r="3.5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower9" transform="translate(88,208)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="11" ry="16" fill="#7c3aed" />
+            <ellipse cx="0" cy="-3" rx="7" ry="10" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#fda4af" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#fb923c" transform="rotate(51)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#fda4af" transform="rotate(102)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#fb923c" transform="rotate(153)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#fda4af" transform="rotate(204)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#fb923c" transform="rotate(255)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#fda4af" transform="rotate(306)" opacity="0.9" />
+            <ellipse class="petal-inner" cx="0" cy="-18" rx="9" ry="14" fill="#fed7aa" transform="rotate(25)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-18" rx="9" ry="14" fill="#fef3c7" transform="rotate(90)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-18" rx="9" ry="14" fill="#fed7aa" transform="rotate(155)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-18" rx="9" ry="14" fill="#fef3c7" transform="rotate(220)" opacity="0.85" />
+            <circle r="8" fill="#fde68a" opacity="0.9" />
+            <circle r="5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flower10" transform="translate(232,208)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="11" ry="16" fill="#6d28d9" />
+            <ellipse cx="0" cy="-3" rx="7" ry="10" fill="#7c3aed" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#6ee7b7" transform="rotate(0)" opacity="0.88" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#a7f3d0" transform="rotate(51)" opacity="0.84" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#6ee7b7" transform="rotate(102)" opacity="0.88" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#a7f3d0" transform="rotate(153)" opacity="0.84" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#6ee7b7" transform="rotate(204)" opacity="0.88" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#a7f3d0" transform="rotate(255)" opacity="0.84" />
+            <ellipse class="petal" cx="0" cy="-28" rx="13" ry="20" fill="#6ee7b7" transform="rotate(306)" opacity="0.88" />
+            <ellipse class="petal-inner" cx="0" cy="-18" rx="9" ry="14" fill="#d1fae5" transform="rotate(25)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-18" rx="9" ry="14" fill="#ecfdf5" transform="rotate(90)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-18" rx="9" ry="14" fill="#d1fae5" transform="rotate(155)" opacity="0.85" />
+            <ellipse class="petal-inner" cx="0" cy="-18" rx="9" ry="14" fill="#ecfdf5" transform="rotate(220)" opacity="0.85" />
+            <circle r="8" fill="#fde68a" opacity="0.9" />
+            <circle r="5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF1" transform="translate(128,190)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="8" ry="12" fill="#7c3aed" />
+            <ellipse cx="0" cy="-2" rx="5" ry="8" fill="#a855f7" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#c084fc" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#e879f9" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#c084fc" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#e879f9" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#c084fc" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#e879f9" transform="rotate(300)" opacity="0.85" />
+            <circle r="5" fill="#fde68a" opacity="0.9" />
+            <circle r="3" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF2" transform="translate(192,190)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="8" ry="12" fill="#6d28d9" />
+            <ellipse cx="0" cy="-2" rx="5" ry="8" fill="#8b5cf6" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#f9a8d4" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#f472b6" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#f9a8d4" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#f472b6" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#f9a8d4" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#f472b6" transform="rotate(300)" opacity="0.85" />
+            <circle r="5" fill="#fde68a" opacity="0.9" />
+            <circle r="3" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF3" transform="translate(160,178)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="9" ry="13" fill="#9333ea" />
+            <ellipse cx="0" cy="-2" rx="5" ry="8" fill="#a855f7" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-22" rx="11" ry="16" fill="#ddd6fe" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-22" rx="11" ry="16" fill="#c084fc" transform="rotate(51)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-22" rx="11" ry="16" fill="#ddd6fe" transform="rotate(102)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-22" rx="11" ry="16" fill="#c084fc" transform="rotate(153)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-22" rx="11" ry="16" fill="#ddd6fe" transform="rotate(204)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-22" rx="11" ry="16" fill="#c084fc" transform="rotate(255)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-22" rx="11" ry="16" fill="#ddd6fe" transform="rotate(306)" opacity="0.9" />
+            <circle r="6" fill="#fde68a" opacity="0.9" />
+            <circle r="3.5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF4" transform="translate(138,140)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="7" ry="11" fill="#a855f7" />
+            <ellipse cx="0" cy="-2" rx="4" ry="7" fill="#c084fc" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#f0abfc" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#e879f9" transform="rotate(72)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#f0abfc" transform="rotate(144)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#e879f9" transform="rotate(216)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#f0abfc" transform="rotate(288)" opacity="0.9" />
+            <circle r="5" fill="#fde68a" opacity="0.9" />
+            <circle r="3" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF5" transform="translate(182,140)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="7" ry="11" fill="#7e22ce" />
+            <ellipse cx="0" cy="-2" rx="4" ry="7" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#fda4af" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#fb7185" transform="rotate(72)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#fda4af" transform="rotate(144)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#fb7185" transform="rotate(216)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#fda4af" transform="rotate(288)" opacity="0.9" />
+            <circle r="5" fill="#fde68a" opacity="0.9" />
+            <circle r="3" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF6" transform="translate(130,103)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="7" ry="10" fill="#6d28d9" />
+            <ellipse cx="0" cy="-2" rx="4" ry="6" fill="#7c3aed" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#a78bfa" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#c4b5fd" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#a78bfa" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#c4b5fd" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#a78bfa" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#c4b5fd" transform="rotate(300)" opacity="0.85" />
+            <circle r="4" fill="#fde68a" opacity="0.9" />
+            <circle r="2.5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF7" transform="translate(190,103)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="7" ry="10" fill="#7c3aed" />
+            <ellipse cx="0" cy="-2" rx="4" ry="6" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#fbcfe8" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#f9a8d4" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#fbcfe8" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#f9a8d4" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#fbcfe8" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#f9a8d4" transform="rotate(300)" opacity="0.85" />
+            <circle r="4" fill="#fde68a" opacity="0.9" />
+            <circle r="2.5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF8" transform="translate(90,168)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="7" ry="11" fill="#9333ea" />
+            <ellipse cx="0" cy="-2" rx="4" ry="7" fill="#a855f7" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#d8b4fe" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#e9d5ff" transform="rotate(72)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#d8b4fe" transform="rotate(144)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#e9d5ff" transform="rotate(216)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#d8b4fe" transform="rotate(288)" opacity="0.9" />
+            <circle r="5" fill="#fde68a" opacity="0.9" />
+            <circle r="3" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF9" transform="translate(230,168)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="7" ry="11" fill="#7e22ce" />
+            <ellipse cx="0" cy="-2" rx="4" ry="7" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#6ee7b7" transform="rotate(0)" opacity="0.88" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#a7f3d0" transform="rotate(72)" opacity="0.84" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#6ee7b7" transform="rotate(144)" opacity="0.88" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#a7f3d0" transform="rotate(216)" opacity="0.84" />
+            <ellipse class="petal" cx="0" cy="-18" rx="9" ry="13" fill="#6ee7b7" transform="rotate(288)" opacity="0.88" />
+            <circle r="5" fill="#fde68a" opacity="0.9" />
+            <circle r="3" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF10" transform="translate(160,215)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="8" ry="12" fill="#6d28d9" />
+            <ellipse cx="0" cy="-2" rx="5" ry="8" fill="#7c3aed" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#c084fc" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#a855f7" transform="rotate(51)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#c084fc" transform="rotate(102)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#a855f7" transform="rotate(153)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#c084fc" transform="rotate(204)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#a855f7" transform="rotate(255)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-20" rx="10" ry="15" fill="#c084fc" transform="rotate(306)" opacity="0.9" />
+            <circle r="5" fill="#fde68a" opacity="0.9" />
+            <circle r="3" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF11" transform="translate(108,198)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="7" ry="10" fill="#9333ea" />
+            <ellipse cx="0" cy="-2" rx="4" ry="6" fill="#a855f7" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#fb923c" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#fed7aa" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#fb923c" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#fed7aa" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#fb923c" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#fed7aa" transform="rotate(300)" opacity="0.85" />
+            <circle r="4" fill="#fde68a" opacity="0.9" />
+            <circle r="2.5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF12" transform="translate(212,198)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="7" ry="10" fill="#7c3aed" />
+            <ellipse cx="0" cy="-2" rx="4" ry="6" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#a7f3d0" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#6ee7b7" transform="rotate(60)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#a7f3d0" transform="rotate(120)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#6ee7b7" transform="rotate(180)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#a7f3d0" transform="rotate(240)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-17" rx="8" ry="12" fill="#6ee7b7" transform="rotate(300)" opacity="0.85" />
+            <circle r="4" fill="#fde68a" opacity="0.9" />
+            <circle r="2.5" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF13" transform="translate(105,110)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="6" ry="9" fill="#7e22ce" />
+            <ellipse cx="0" cy="-2" rx="3" ry="5" fill="#9333ea" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-15" rx="7" ry="11" fill="#c084fc" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-15" rx="7" ry="11" fill="#e879f9" transform="rotate(72)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-15" rx="7" ry="11" fill="#c084fc" transform="rotate(144)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-15" rx="7" ry="11" fill="#e879f9" transform="rotate(216)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-15" rx="7" ry="11" fill="#c084fc" transform="rotate(288)" opacity="0.9" />
+            <circle r="3.5" fill="#fde68a" opacity="0.9" />
+            <circle r="2" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="flowerF14" transform="translate(215,110)">
+          <g class="bud" opacity="1">
+            <ellipse cx="0" cy="0" rx="6" ry="9" fill="#9333ea" />
+            <ellipse cx="0" cy="-2" rx="3" ry="5" fill="#a855f7" />
+          </g>
+          <g class="petals" opacity="0">
+            <ellipse class="petal" cx="0" cy="-15" rx="7" ry="11" fill="#fda4af" transform="rotate(0)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-15" rx="7" ry="11" fill="#fb7185" transform="rotate(72)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-15" rx="7" ry="11" fill="#fda4af" transform="rotate(144)" opacity="0.9" />
+            <ellipse class="petal" cx="0" cy="-15" rx="7" ry="11" fill="#fb7185" transform="rotate(216)" opacity="0.85" />
+            <ellipse class="petal" cx="0" cy="-15" rx="7" ry="11" fill="#fda4af" transform="rotate(288)" opacity="0.9" />
+            <circle r="3.5" fill="#fde68a" opacity="0.9" />
+            <circle r="2" fill="#fbbf24" />
+          </g>
+        </g>
+        <g id="sparkles"></g>
+      </svg>
+      <p class="touch-hint" id="touch-hint">✨ Touch the bouquet ✨</p>
+    </div>
+
+    <section id="typewriter-section">
+      <div class="typewriter-box" id="typewriter-box">
+        <span id="typewriter-text"></span><span id="cursor"></span>
+      </div>
+    </section>
+
+    <div class="spacer"></div>
+
+    <section id="final-message">
+      <p class="final-text">I Love You, Kizzy&nbsp;💜</p>
+    </section>
+  </div>
+
+  <div id="easter-egg">🌟 You found the secret! Kizzy, you're 1 in 8 billion 🌟</div>
+
+  <script>
+    const CONFIG = {
+      loaderDuration: 2500,
+      welcomeDelay: 800,
+      bloomDelay: 1800,
+      touchHintDelay: 4200,
+      typewriterDelay: 10000,
+      finalDelay: 11500,
+      easterEggClicks: 5,
+    };
+
+    const TYPEWRITER_MESSAGES = [
+      "Kahit ilang bilyong tao sa mundo 💜",
+      "sa aking mga mata ikaw ang numero uno🌸",
+      "Sa bawat pag gising, pangalan moy unang nasa isip ✨",
+      "na kahit sa pagtulog di maiwasang sa bangungot ikay nakasilip",
+      "Hindi ka naman tattoo",
+      "Pero bakit hindi ka mabura sa puso't isip ko🌸",
+    ];
+
+    let bgMusic = new Audio('sa_bawat_sandali_chorus.mp3.mp3');
+    bgMusic.loop = true;
+    bgMusic.volume = 0.6;
+    let musicPlaying = false;
+    let bouquetClicks = 0;
+    let bloomComplete = false;
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('fade-out');
+        startExperience();
+      }, CONFIG.loaderDuration);
+    });
+
+    function startExperience() {
+      initStars();
+      initAurora();
+      initPetals();
+      initFireflies();
+      initButterflies();
+      scheduleAnimations();
+      setupInteractions();
+    }
+
+    function initStars() {
+      const canvas = document.getElementById('stars-canvas');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      let W, H;
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+        stars = Array.from({ length: 40 }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          r: Math.random() * 1.4 + 0.3, a: Math.random(),
+          da: (Math.random() * 0.004 + 0.001) * (Math.random() < 0.5 ? 1 : -1),
+        }));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      (function loop() {
+        ctx.clearRect(0, 0, W, H);
+        stars.forEach(s => {
+          s.a = Math.max(0.1, Math.min(1, s.a + s.da));
+          if (s.a <= 0.1 || s.a >= 1) s.da *= -1;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,249,255,${s.a})`; ctx.fill();
+        });
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    function initPetals() {
+      const canvas = document.getElementById('petal-canvas');
+      const ctx = canvas.getContext('2d');
+      let petals = []; let W, H;
+      const COLORS = ['#c084fc', '#a855f7', '#e879f9', '#f9a8d4', '#ddd6fe', '#f0abfc'];
+      function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize); resize();
+      (function loop() {
+        ctx.clearRect(0, 0, W, H);
+        petals = petals.filter(p => p.y < H + 20 && p.a > 0.02);
+        petals.forEach(p => {
+          p.x += p.vx + Math.sin(p.y * 0.03) * 0.4; p.y += p.vy; p.rot += p.vrot; p.a -= 0.0015;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.beginPath(); ctx.ellipse(0, 0, p.w / 2, p.h / 2, 0, 0, Math.PI * 2);
+          ctx.fillStyle = p.c + Math.round(p.a * 255).toString(16).padStart(2, '0');
+          ctx.fill(); ctx.restore();
+        });
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    function initFireflies() {
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:3;';
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      let flies = []; let W, H;
+      function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize); resize();
+      for (let i = 0; i < 6; i++) {
+        flies.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.7, vy: (Math.random() - 0.5) * 0.7, r: Math.random() * 2.5 + 1, a: Math.random(), da: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1), t: Math.random() * Math.PI * 2 });
+      }
+      (function loop() {
+        ctx.clearRect(0, 0, W, H);
+        flies.forEach(f => {
+          f.t += 0.02; f.x += f.vx + Math.cos(f.t) * 0.3; f.y += f.vy + Math.sin(f.t * 0.7) * 0.3;
+          f.a = Math.max(0.1, Math.min(0.95, f.a + f.da)); if (f.a <= 0.1 || f.a >= 0.95) f.da *= -1;
+          if (f.x < 0) f.x = W; if (f.x > W) f.x = 0; if (f.y < 0) f.y = H; if (f.y > H) f.y = 0;
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 4);
+          grad.addColorStop(0, `rgba(255,249,200,${f.a})`); grad.addColorStop(1, 'rgba(192,132,252,0)');
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 4, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
+        });
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    function initAurora() {
+      const canvas = document.getElementById('aurora-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H; let time = 0;
+      function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize); resize();
+      (function loop() {
+        time += 0.002; ctx.clearRect(0, 0, W, H);
+        for (let y = 0; y < H; y++) {
+          const prog = y / H; let color = 'rgba(139,47,201,0)';
+          if (prog < 0.15) { color = `rgba(${192 + Math.sin(time + prog * 5) * 20},${132 + Math.cos(time * 0.7 + prog * 5) * 20},${252 + Math.sin(time * 0.3 + prog * 5) * 10},${(0.05 + Math.sin(time - prog * 3) * 0.04)})`; }
+          ctx.fillStyle = color; ctx.fillRect(0, y, W, 1);
+        }
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    function initButterflies() {
+      const canvas = document.getElementById('butterfly-canvas');
+      const ctx = canvas.getContext('2d');
+      let butterflies = []; let W, H;
+      function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize); resize();
+      for (let i = 0; i < 2; i++) {
+        butterflies.push({ x: Math.random() * W, y: Math.random() * H * 0.6, vx: (Math.random() - 0.5) * 0.9, vy: (Math.random() - 0.5) * 0.5, t: Math.random() * Math.PI * 2, size: Math.random() * 8 + 6, color: ['#c084fc', '#a855f7', '#f9a8d4', '#e879f9'][Math.floor(Math.random() * 4)] });
+      }
+      function drawButterfly(x, y, size, rot, opacity) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = opacity;
+        ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.ellipse(-size / 2, 0, size * 0.7, size * 1.2, -0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.ellipse(size / 2, 0, size * 0.7, size * 1.2, 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e879f9'; ctx.fillRect(-size * 0.15, -size * 0.5, size * 0.3, size * 1.2);
+        ctx.restore();
+      }
+      (function loop() {
+        ctx.clearRect(0, 0, W, H);
+        butterflies.forEach(b => {
+          b.t += 0.03; b.x += b.vx + Math.sin(b.t) * 0.4; b.y += b.vy + Math.cos(b.t * 0.5) * 0.3;
+          if (b.x < -20) b.x = W + 20; if (b.x > W + 20) b.x = -20;
+          if (b.y < -20) b.y = H + 20; if (b.y > H + 20) b.y = -20;
+          const wingFlap = Math.sin(b.t * 8) * 0.5 + 0.5;
+          drawButterfly(b.x, b.y, b.size, Math.sin(b.t * 0.5) * 0.3, 0.7 + wingFlap * 0.3);
+        });
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    function scheduleAnimations() {
+      after(CONFIG.welcomeDelay, () => { document.getElementById('welcome-section').classList.add('visible'); });
+      after(CONFIG.bloomDelay, bloomFlowers);
+      after(CONFIG.touchHintDelay, () => {
+        document.getElementById('touch-hint').classList.add('visible');
+        document.getElementById('audio-btn').classList.add('visible');
+        tryAutoPlay();
+      });
+      after(CONFIG.typewriterDelay, () => {
+        document.getElementById('typewriter-box').classList.add('visible');
+        typewriterLoop(TYPEWRITER_MESSAGES, 0, 0, false);
+      });
+      after(CONFIG.finalDelay, () => {
+        document.getElementById('final-message').classList.add('visible');
+        setTimeout(() => startNightTransition(), 1000);
+      });
+    }
+
+    function after(ms, fn) { setTimeout(fn, ms); }
+
+    function startNightTransition() {
+      document.getElementById('night-overlay').classList.add('night');
+    }
+
+    let pressTimer = null;
+
+    function bloomFlowers() {
+      animateSVGElements('#stems path, #stems ellipse', 'opacity', 0, 1, 800, 0);
+      animateSVGElements('#leaves ellipse', 'opacity', 0, 1, 600, 400);
+      const order = [
+        { id: 'flower1', delay: 0 }, { id: 'flower1b', delay: 200 }, { id: 'flower1c', delay: 200 },
+        { id: 'flower1d', delay: 300 }, { id: 'flower1e', delay: 300 }, { id: 'flower4', delay: 400 },
+        { id: 'flower5', delay: 400 }, { id: 'flower2', delay: 800 }, { id: 'flower3', delay: 800 },
+        { id: 'flower7', delay: 600 }, { id: 'flower8', delay: 600 }, { id: 'flower6', delay: 1200 },
+        { id: 'flower9', delay: 1000 }, { id: 'flower10', delay: 1000 }, { id: 'flowerF1', delay: 900 },
+        { id: 'flowerF2', delay: 900 }, { id: 'flowerF3', delay: 500 }, { id: 'flowerF4', delay: 350 },
+        { id: 'flowerF5', delay: 350 }, { id: 'flowerF6', delay: 700 }, { id: 'flowerF7', delay: 700 },
+        { id: 'flowerF8', delay: 750 }, { id: 'flowerF9', delay: 750 }, { id: 'flowerF10', delay: 1100 },
+        { id: 'flowerF11', delay: 1050 }, { id: 'flowerF12', delay: 1050 }, { id: 'flowerF13', delay: 850 },
+        { id: 'flowerF14', delay: 850 },
+      ];
+      order.forEach(({ id, delay }) => { setTimeout(() => bloomSingleFlower(id), delay); });
+      setTimeout(() => { bloomComplete = true; addSVGSparkles(); }, 2800);
+    }
+
+    function bloomSingleFlower(id) {
+      const group = document.getElementById(id);
+      if (!group) return;
+      const bud = group.querySelector('.bud');
+      const petals = group.querySelector('.petals');
+      const petalEls = group.querySelectorAll('.petal, .petal-inner');
+      let budScale = 1;
+      const budInterval = setInterval(() => {
+        budScale -= 0.05;
+        if (budScale <= 0) { clearInterval(budInterval); bud.setAttribute('opacity', '0'); }
+        else bud.setAttribute('transform', `scale(${budScale})`);
+      }, 30);
+      setTimeout(() => {
+        petals.setAttribute('opacity', '1');
+        let i = 0;
+        petalEls.forEach(p => {
+          p.style.transformOrigin = '0 0';
+          const delay = i * 70;
+          setTimeout(() => {
+            p.setAttribute('transform', p.getAttribute('transform') + ' scale(0.01)');
+            let sc = 0.01;
+            const iv = setInterval(() => {
+              sc = Math.min(1, sc + 0.07);
+              const base = p.getAttribute('transform');
+              p.setAttribute('transform', base.replace(/scale\([^)]+\)/, `scale(${sc.toFixed(3)})`));
+              if (sc >= 1) clearInterval(iv);
+            }, 20);
+          }, delay);
+          i++;
+        });
+      }, 200);
+    }
+
+    function animateSVGElements(selector, attr, from, to, dur, delay) {
+      const els = document.querySelectorAll(selector);
+      els.forEach(el => {
+        setTimeout(() => {
+          let t = 0;
+          const iv = setInterval(() => {
+            t += 16 / dur;
+            if (t >= 1) { el.setAttribute(attr, to); clearInterval(iv); }
+            else el.setAttribute(attr, from + (to - from) * easeOut(t));
+          }, 16);
+        }, delay);
+      });
+    }
+
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function addSVGSparkles() {
+      const grp = document.getElementById('sparkles');
+      const positions = [
+        [160, 60], [90, 100], [230, 100], [70, 175], [250, 175], [130, 220], [190, 220], [160, 148],
+        [88, 208], [232, 208], [128, 190], [192, 190], [160, 178], [138, 140], [182, 140],
+        [130, 103], [190, 103], [90, 168], [230, 168], [160, 215], [108, 198], [212, 198], [105, 110], [215, 110]
+      ];
+      positions.forEach(([x, y]) => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${x},${y})`);
+        for (let i = 0; i < 4; i++) {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          const a = i * 45;
+          const [cos, sin] = [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)];
+          line.setAttribute('x1', cos * 3 + ''); line.setAttribute('y1', sin * 3 + '');
+          line.setAttribute('x2', cos * 8 + ''); line.setAttribute('y2', sin * 8 + '');
+          line.setAttribute('stroke', '#fde68a'); line.setAttribute('stroke-width', '1.5');
+          line.setAttribute('opacity', '0'); g.appendChild(line);
+        }
+        grp.appendChild(g); sparkleAnimate(g);
+      });
+    }
+
+    function sparkleAnimate(g) {
+      let a = 0, dir = 1;
+      setInterval(() => {
+        a += dir * 0.04;
+        if (a >= 1 || a <= 0) dir *= -1;
+        g.querySelectorAll('line').forEach(l => l.setAttribute('opacity', a + ''));
+      }, 30);
+    }
+
+    function typewriterLoop(messages, msgIdx, charIdx, deleting) {
+      const el = document.getElementById('typewriter-text');
+      if (!el) return;
+      const msg = messages[msgIdx];
+      if (!deleting) {
+        if (charIdx < msg.length) { el.textContent = msg.slice(0, charIdx + 1); setTimeout(() => typewriterLoop(messages, msgIdx, charIdx + 1, false), 65); }
+        else { setTimeout(() => typewriterLoop(messages, msgIdx, charIdx, true), 2200); }
+      } else {
+        if (charIdx > 0) { el.textContent = msg.slice(0, charIdx - 1); setTimeout(() => typewriterLoop(messages, msgIdx, charIdx - 1, true), 15); }
+        else { const next = (msgIdx + 1) % messages.length; setTimeout(() => typewriterLoop(messages, next, 0, false), 500); }
+      }
+    }
+
+    // --- Jiggle helper ---
+    function jiggleBouquet(big) {
+      const stageEl = document.getElementById('bouquet-stage');
+      stageEl.classList.remove('jiggle', 'shake');
+      void stageEl.offsetWidth; // force reflow to restart animation
+      stageEl.classList.add(big ? 'shake' : 'jiggle');
+      setTimeout(() => stageEl.classList.remove('jiggle', 'shake'), big ? 900 : 700);
+    }
+
+    function setupInteractions() {
+      const stage = document.getElementById('bouquet-stage');
+      stage.addEventListener('mousedown', startBouquetPress);
+      stage.addEventListener('touchstart', startBouquetPress, { passive: true });
+      stage.addEventListener('mouseup', endBouquetPress);
+      stage.addEventListener('touchend', endBouquetPress);
+      stage.addEventListener('mouseleave', endBouquetPress);
+      stage.addEventListener('touchcancel', endBouquetPress);
+      stage.addEventListener('click', handleBouquetTouch);
+      document.getElementById('audio-btn').addEventListener('click', toggleAudio);
+    }
+
+    function startBouquetPress(e) {
+      if (pressTimer) return;
+      pressTimer = setTimeout(() => { handleLongPress(e); }, 1000);
+    }
+
+    function endBouquetPress() {
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+    }
+
+    function handleLongPress(e) {
+      pressTimer = null;
+      vibrate([100, 50, 100]);
+      // Big shake on long press
+      jiggleBouquet(true);
+      document.getElementById('bouquet-svg').style.filter = 'drop-shadow(0 0 60px rgba(255,255,255,1)) drop-shadow(0 0 30px var(--pink-soft)) drop-shadow(0 0 40px var(--purple-light))';
+      setTimeout(() => { document.getElementById('bouquet-svg').style.filter = ''; }, 800);
+    }
+
+    function handleBouquetTouch(e) {
+      e.stopPropagation();
+      bouquetClicks++;
+      vibrate([20, 10, 20]);
+
+      if (bouquetClicks === 1) {
+        document.getElementById('welcome-section').classList.add('faded-out');
+        document.getElementById('touch-hint').classList.add('faded-out');
+      }
+
+      // Pulse ring
+      const rect = document.getElementById('bouquet-stage').getBoundingClientRect();
+      const ring = document.createElement('div');
+      ring.className = 'pulse-ring';
+      ring.style.cssText = `width:80px;height:80px;top:${rect.height / 2 - 40}px;left:${rect.width / 2 - 40}px;`;
+      document.getElementById('bouquet-stage').appendChild(ring);
+      setTimeout(() => ring.remove(), 800);
+
+      // Jiggle the bouquet
+      jiggleBouquet(false);
+
+      if (bouquetClicks >= CONFIG.easterEggClicks) {
+        const ee = document.getElementById('easter-egg');
+        ee.classList.add('show');
+        vibrate([50, 30, 50, 30, 100]);
+        setTimeout(() => ee.classList.remove('show'), 4000);
+        bouquetClicks = 0;
+      }
+    }
+
+    function vibrate(pattern) { if (navigator.vibrate) navigator.vibrate(pattern); }
+
+    function tryAutoPlay() {
+      document.addEventListener('click', () => { if (!musicPlaying) startAudio(); }, { once: true });
+      document.addEventListener('touchend', () => { if (!musicPlaying) startAudio(); }, { once: true });
+    }
+
+    function startAudio() {
+      if (musicPlaying) return;
+      bgMusic.play().catch(e => console.log('Audio play failed:', e));
+      musicPlaying = true;
+      document.getElementById('audio-btn').textContent = '🔊';
+    }
+
+    function toggleAudio() {
+      if (!musicPlaying) { startAudio(); return; }
+      if (bgMusic.paused) {
+        bgMusic.play();
+        document.getElementById('audio-btn').textContent = '🔊';
+      } else {
+        bgMusic.pause();
+        document.getElementById('audio-btn').textContent = '🔇';
+      }
+    }
+  </script>
+</body>
+
+</html>
